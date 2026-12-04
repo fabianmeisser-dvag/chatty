@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    g, path { transform-box: fill-box; transform-origin: 50% 100% }
+    .eyes { transform-origin: center; animation: blink 6.1s infinite }
+    .owl { transform-origin: 50% 90%; }
+    /* only where the owl is big: a curious head tilt now and then */
+    @media (min-width: 60px) { .owl { animation: tilt 13s infinite } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+    @keyframes blink { 0%, 95%, 100% { transform: none } 97.5% { transform: scaleY(0.1) } }
+    @keyframes tilt { 0%, 50%, 66%, 100% { transform: none } 53%, 63% { transform: rotate(-9deg) } }
+  </style>
+  <g class="owl">
+    <path d="M14 16l6 7M50 16l-6 7" stroke="#1f4d3a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M32 58c-11 0-18-7-18-19 0-12 7-19 18-19s18 7 18 19c0 12-7 19-18 19Z" fill="#c9a77c" stroke="#1f4d3a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M32 56c-6 0-10-4-10-10 0-4 4-7 10-7s10 3 10 7c0 6-4 10-10 10Z" fill="#f3e6d3"/>
+    <circle cx="24.5" cy="33" r="7" fill="#fff" stroke="#1f4d3a" stroke-width="2.5"/>
+    <circle cx="39.5" cy="33" r="7" fill="#fff" stroke="#1f4d3a" stroke-width="2.5"/>
+    <g class="eyes"><circle cx="24.5" cy="33" r="3" fill="#1f4d3a"/><circle cx="39.5" cy="33" r="3" fill="#1f4d3a"/></g>
+    <path d="M32 39l-3 3.5h6Z" fill="#e8a33d" stroke="#e8a33d" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M27 50q2 1.5 4 0M33 50q2 1.5 4 0" stroke="#c9a77c" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>
