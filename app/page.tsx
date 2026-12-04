@@ -3,7 +3,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 
-const NAME = "Hoot"; // the bot's name
+const NAME = "Grumbles"; // the bot's name
 
 type Chat = { id: number; title: string; messages: { role: string; content: string; name?: string }[] };
 type Data = { version: string; models: string[]; chats: Chat[] }; // the first model is the standard one

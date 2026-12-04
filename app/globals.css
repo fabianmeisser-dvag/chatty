@@ -1,10 +1,10 @@
-/* One stylesheet for the whole app. Calm and friendly: white, soft sage greens, round shapes, and forest green only for the main buttons. */
+/* One stylesheet for the whole app. Calm and friendly: white, gloomy greys, round shapes, and storm grey only for the main buttons. */
 :root {
-  --ink: #1f4d3a;
-  --muted: #6b7a72;
-  --line: #e1e8e3;
-  --soft: #edf4ef;
-  --side: #f6faf7;
+  --ink: #3b4250;
+  --muted: #707784;
+  --line: #e4e6ea;
+  --soft: #eff1f4;
+  --side: #f7f8fa;
   --radius: 18px;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -53,8 +53,8 @@ nav button {
   text-align: left; padding: 9px 14px; border-radius: 10px; color: #3a3a3c;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background 0.15s;
 }
-nav button:hover { background: #e8f0ea; }
-nav button.active { background: #e0ebe3; color: var(--ink); font-weight: 500; }
+nav button:hover { background: #eceef1; }
+nav button.active { background: #e3e6ea; color: var(--ink); font-weight: 500; }
 aside footer { font-size: 12px; line-height: 1.5; color: var(--muted); padding: 10px 8px 0; }
 
 /* the chat */

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "Hoot", description: "A small chat app with a language model" };
+export const metadata: Metadata = { title: "Grumbles", description: "A small chat app with a language model" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
