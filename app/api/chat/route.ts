@@ -20,13 +20,35 @@ async function db(sql: string, values: unknown[] = []) {
   return (await pool.query(sql, values)).rows;
 }
 
-async function askModel(messages: Message[]) {
+// All models of the provider, for the drop-down. Asked only once, then kept: the page asks for news every three seconds.
+// The model from the settings comes first: it is the standard. If the provider cannot list its models, the drop-down shows only that one.
+let models: Promise<string[]> | undefined;
+function listModels() {
+  models ??= (async () => {
+    const standard = setting("LLM_MODEL");
+    try {
+      const response = await fetch(`${setting("LLM_BASE_URL")}/models`, {
+        headers: { Authorization: `Bearer ${setting("LLM_API_KEY")}`, "anthropic-version": "2023-06-01" }, // Anthropic wants the version, the others ignore it
+      });
+      if (!response.ok) throw new Error(`status ${response.status}: ${await response.text()}`);
+      const ids: string[] = (await response.json()).data.map((model: { id: string }) => model.id);
+      return [standard, ...ids.filter((id) => id !== standard)];
+    } catch (error) {
+      console.log(`Could not list the models, try again next time: ${(error as Error).message}`);
+      models = undefined;
+      return [standard];
+    }
+  })();
+  return models;
+}
+
+async function askModel(messages: Message[], model: string) {
   const prompt = readFileSync(path.join(process.cwd(), "prompt.md"), "utf8");
   const response = await fetch(`${setting("LLM_BASE_URL")}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${setting("LLM_API_KEY")}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: setting("LLM_MODEL"),
+      model,
       reasoning_effort: "none", // answer right away: a small model on a laptop thinks for a minute
       messages: [{ role: "system", content: prompt }, ...messages.map(({ role, name, content }) => ({ role, content: name ? `${name}: ${content}` : content }))],
     }),
@@ -53,18 +75,20 @@ async function handle(request: Request, work: () => Promise<object>) {
 export function GET(request: Request) {
   return handle(request, async () => ({
     version: pkg.version,
-    models: [setting("LLM_MODEL")], // what the drop-down on the page shows
+    models: await listModels(), // what the drop-down on the page shows
     chats: await db("SELECT * FROM chats ORDER BY id DESC"),
   }));
 }
 
-// Gets {"id": 2 or null, "name": "...", "message": "...", "model": "..."} and answers with the saved chat. The model is not used yet.
+// Gets {"id": 2 or null, "name": "...", "message": "...", "model": "..."} and answers with the saved chat.
+// Only a model from the list is used: anything else gets the standard one.
 export function POST(request: Request) {
   return handle(request, async () => {
-    const { id, name, message } = await request.json();
+    const { id, name, message, model } = await request.json();
+    const chosen = (await listModels()).includes(model) ? model : setting("LLM_MODEL");
     const before: Message[] = id ? (await db("SELECT messages FROM chats WHERE id = $1", [id]))[0].messages : [];
     const question = { role: "user", name, content: message };
-    const answer = { role: "assistant", content: await askModel([...before, question]) };
+    const answer = { role: "assistant", content: await askModel([...before, question], chosen) };
     const added = JSON.stringify([question, answer]);
     const [chat] = id
       ? await db("UPDATE chats SET messages = messages || $2::jsonb WHERE id = $1 RETURNING *", [id, added])
